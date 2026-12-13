@@ -97,6 +97,7 @@ function nodesSettingsGroup() {
   /* Bumped on every full list rebuild so an in-flight presence refresh can
      tell its data is stale and drop it instead of patching a rebuilt list. */
   let listSeq = 0;
+  listWrap.addEventListener('releasecommitted', () => { listSeq += 1; });
 
   const loadNodes = async () => {
     listSeq += 1;
@@ -114,7 +115,7 @@ function nodesSettingsGroup() {
         'No remote nodes paired yet. Download a package above to connect your computer.'));
       return;
     }
-    nodes.forEach((n) => listWrap.appendChild(renderNodeRow(n, loadNodes, () => { listSeq += 1; })));
+    nodes.forEach((n) => listWrap.appendChild(renderNodeRow(n, loadNodes)));
   };
 
   /* Presence refresh (#84). A full rebuild would reset expanded cards,
@@ -220,7 +221,7 @@ function nodesSettingsGroup() {
   return g;
 }
 
-function renderNodeRow(node, refresh, invalidate = () => {}) {
+function renderNodeRow(node, refresh) {
   const card = el('div', 'node-card');
   card.dataset.nodeId = String(node.id);
 
@@ -274,7 +275,7 @@ function renderNodeRow(node, refresh, invalidate = () => {}) {
   }
   head.append(titleWrap, acts);
   card.appendChild(head);
-  if (!node.revoked_at) card.appendChild(nodeReleasePanel(node, invalidate));
+  if (!node.revoked_at) card.appendChild(nodeReleasePanel(node));
 
   if (node.revoked_at) {
     card.appendChild(el('div', 'field__hint',
@@ -347,7 +348,7 @@ function renderNodeRow(node, refresh, invalidate = () => {}) {
 }
 
 /* Update just the release controls. Preserve edits and focus between polls. */
-function nodeReleasePanel(node, invalidate) {
+function nodeReleasePanel(node) {
   const panel = el('div', 'node-release');
   const status = el('div', 'field__hint');
   status.setAttribute('role', 'status');
@@ -420,7 +421,7 @@ function nodeReleasePanel(node, invalidate) {
       const next = await api(`/api/nodes/${node.id}/update-policy`, {
         method: 'PATCH', body: { automatic: auto.checked },
       });
-      invalidate();
+      panel.dispatchEvent(new Event('releasecommitted', { bubbles: true }));
       sending = false;
       panel.paint(next);
     } catch (e) {
@@ -442,7 +443,7 @@ function nodeReleasePanel(node, invalidate) {
       const next = await api(`/api/nodes/${node.id}/release`, {
         method: 'POST', body: { target: current.release.target },
       });
-      invalidate();
+      panel.dispatchEvent(new Event('releasecommitted', { bubbles: true }));
       sending = false;
       panel.paint(next);
     } catch (e) {
