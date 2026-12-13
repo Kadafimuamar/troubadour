@@ -149,3 +149,8 @@ A daemon outage can prevent confirmation of container removal. A server
 crash loses its in-memory worker list. Review remaining containers before
 resuming after a crash. Suspension cannot undo a committed external effect.
 There is no public execution endpoint or privileged capability broker.
+
+The Safe Mode endpoints accept the current session's account only.
+A stale generation cannot resume after another pause. A successful pause
+rejects new dispatches. Check the active count before assuming every
+worker exited. Neither web nor Android should serve cached status.

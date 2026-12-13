@@ -13,6 +13,7 @@ from .access_routes import router as access_router
 from .account_routes import router as account_router
 from .android import router as android_router
 from .card_routes import router as card_router
+from .extension_routes import router as extension_router
 from .desktop import api_router as desktop_api_router, proxy_ws, router as desktop_router
 from .file_preview import router as files_router
 from .node_routes import router as node_router, ws_node
@@ -73,6 +74,7 @@ def create_app() -> FastAPI:
     app.include_router(project_router)
     app.include_router(desktop_api_router)
     app.include_router(desktop_router)
+    app.include_router(extension_router)
     app.include_router(android_router)
     app.include_router(card_router)
     app.include_router(node_router)

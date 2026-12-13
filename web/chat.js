@@ -163,7 +163,9 @@ function drawChat(root) {
   box.append(clip, ta, send, fileIn);
   ta.oninput = () => { grow(); refreshSend(); };
   refreshSend();
-  cInner.append(tray, box, el('p', 'composer__hint', 'Enter to send · Shift+Enter newline'));
+  const footer = el('div', 'composer__footer');
+  footer.append(el('p', 'composer__hint', 'Enter to send · Shift+Enter newline'), extensionControl(false));
+  cInner.append(tray, box, footer);
   comp.appendChild(cInner);
   chat.append(scroll, pill, comp);
   root.textContent = '';
