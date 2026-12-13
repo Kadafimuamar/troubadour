@@ -158,6 +158,12 @@ outstanding account leases. Requests already sent cannot be recalled.
 Tool input and output may contain conversation data and are recorded
 in history. No privileged host capabilities are offered to workers.
 
+Treat saved extension displays as untrusted claims. The server supplies
+the package identity and digest. Cards accept only flat statistics,
+progress and charts under the existing card limits. They cannot supply
+interactive commands, external resources or scripts. Revoking a grant
+does not remove output already saved to the conversation.
+
 The Safe Mode endpoints accept the current session's account only.
 A stale generation cannot resume after another pause. A successful pause
 rejects new dispatches. Check the active count before assuming every

@@ -613,7 +613,7 @@ def _execute(user_id, name, args, store, sandbox, cfg, chat_id):
         lease = cfg.get("_extension_leases", {}).get(name)
         if broker is None or not lease or lease.user_id != user_id:
             return False, "Extension unavailable"
-        return broker.dispatch(user_id, lease, args)
+        return broker.dispatch(user_id, lease, args, cfg.get("_card_emit"))
     a = args or {}
     if name == cards.NAME:
         return cards.emit_card(user_id, a, store, cfg.get("_card_emit"))
