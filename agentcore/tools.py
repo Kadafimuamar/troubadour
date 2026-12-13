@@ -232,6 +232,10 @@ _IDENTITY_SCHEMAS = [
 
 
 def schemas_for(cfg):
+    return _tool_schemas(cfg) + extension_management.schemas(cfg)
+
+
+def _tool_schemas(cfg):
     """gh #47: the per-turn tool surface. cross_chat_reads off
     REBUILDS the list without the chat.* tools -- acceptance:
     "tool schemas rebuilt, not just refused" -- so the model never
@@ -240,7 +244,7 @@ def schemas_for(cfg):
     drop = set() if cfg.get("cross_chat_reads", 1) else (set(_CHAT_TOOLS) | {"project.evidence"})
     if cfg.get("_web") is None:
         drop |= _WEB_TOOLS
-    schemas = extension_management.schemas(cfg) + [s for s in TOOL_SCHEMAS if s["function"]["name"] not in drop]
+    schemas = [s for s in TOOL_SCHEMAS if s["function"]["name"] not in drop]
     if cfg.get("_engine") is not None:
         schemas += project_tools.schemas(cfg, SUBAGENT_ENABLED)
         if cfg.get("_project_brief") is None:
