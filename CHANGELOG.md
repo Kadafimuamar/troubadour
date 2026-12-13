@@ -8,6 +8,10 @@ fix bumps the patch.
 
 ### Extension development
 
+- **Live account tools (#171).** Enable an approved package version through
+  the account API. The next inference sees the new tool set. Revocation
+  invalidates old calls and cancels the removed worker. Minor.
+
 - **Extension Safe Mode (#169).** Pause from chat and resume in Settings
   across the account, including in the Android web interface. Minor.
 - **Package SDK (#170).** Validate text packages and keep immutable versions

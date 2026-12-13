@@ -166,6 +166,10 @@ MAX_UPLOAD_MB = int(_env("TROUBADOUR_MAX_UPLOAD_MB", "0"))
 #: Server-wide recovery override for package imports and extension work.
 EXTENSIONS_DISABLED = _env("TROUBADOUR_EXTENSIONS_DISABLED", "0") == "1"
 
+#: Provision both fields to allow isolated account tool grants.
+EXTENSION_IMAGE = _env("TROUBADOUR_EXTENSION_IMAGE", "")
+EXTENSION_OUTPUT_BYTES = _env("TROUBADOUR_EXTENSION_OUTPUT_BYTES", "")
+
 #: Container image name for the virtualized Linux desktop.
 SANDBOX_IMAGE = _env("TROUBADOUR_SANDBOX_IMAGE", "troubadour-sandbox:latest")
 #: Seconds of inactivity before an idle container is stopped. Only used

@@ -99,6 +99,7 @@ scripts/check_docs.py` fails. The row is where a limit has to earn its place:
 | `TROUBADOUR_SANDBOX_MEMORY`, `TROUBADOUR_SANDBOX_CPUS`, `TROUBADOUR_SANDBOX_PIDS`, `TROUBADOUR_SANDBOX_CPU_SHARES` | none | opt-in | An operator with a shared host sets them; the product imposes none. |
 | `TROUBADOUR_SANDBOX_RAM_RESERVE_GB`, `TROUBADOUR_DISK_FLOOR_GB` | 0 | opt-in | Admission checks an operator turns on for their host. |
 | `TROUBADOUR_SANDBOX_IDLE_S` | 1800 | cadence | Used only in `elastic` mode (the owner's choice to stop idle containers); `always-on` ignores it. |
+| `TROUBADOUR_EXTENSION_OUTPUT_BYTES` | blank | opt-in | The operator sets the permitted worker response size before enabling execution (#171). The Docker probe accepts a JSON echo and rejects a 2,000-character reply under a 1,024-byte test allowance. An oversized result fails the call without returning partial data. |
 | `TROUBADOUR_MAX_UPLOAD_MB` | 0 | opt-in | No cap unless the operator sets one. |
 | `TROUBADOUR_IMAGE_TURNS` | 0 | opt-in | 0 sends every picture-bearing turn. |
 | `TROUBADOUR_LLM_TIMEOUT_S` | 0 | opt-in | 0 waits for the model; Stop ends the call. |

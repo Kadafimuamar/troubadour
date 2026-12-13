@@ -244,6 +244,11 @@ def schemas_for(cfg):
         schemas += project_tools.schemas(cfg, SUBAGENT_ENABLED)
         if cfg.get("_project_brief") is None:
             schemas += account_settings.SCHEMAS + _IDENTITY_SCHEMAS + cards.SCHEMAS
+    broker = cfg.get("_extension_broker")
+    if broker is not None and "_extension_uid" in cfg:
+        uid = cfg["_extension_uid"]
+        leases = cfg["_extension_leases"] = broker.available(uid)
+        schemas += broker.schemas(uid, leases)
     return schemas
 
 
@@ -502,6 +507,8 @@ TOOL_CLASS = {
 
 def tool_class(name, args):
     """Resolve the approval class for a validated call."""
+    if name.startswith("ext_"):
+        return "write"
     if name in exec_env.NAMES:
         return exec_env.tool_class(name, args)
     if name == "settings.set" and account_settings.sensitive(args):
@@ -601,6 +608,12 @@ def execute(user_id, name, args, store, sandbox, cfg, chat_id):
 
 
 def _execute(user_id, name, args, store, sandbox, cfg, chat_id):
+    if name.startswith("ext_"):
+        broker = cfg.get("_extension_broker")
+        lease = cfg.get("_extension_leases", {}).get(name)
+        if broker is None or not lease or lease.user_id != user_id:
+            return False, "Extension unavailable"
+        return broker.dispatch(user_id, lease, args)
     a = args or {}
     if name == cards.NAME:
         return cards.emit_card(user_id, a, store, cfg.get("_card_emit"))
