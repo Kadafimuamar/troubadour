@@ -811,7 +811,9 @@ def run_turn(user_id, chat_id, text, *, store, sandbox, cfg, emit,
                 continue
             fresh = name == "settings.set" and cls == "sensitive-write"
             decision = "allow"
-            if cls != "read" and (fresh or not store.grant_check(user_id, name)):
+            # Management validates the digest and requests one-time approval inside the broker.
+            if (name not in tools.extension_management.ACTIONS and cls != "read"
+                    and (fresh or not store.grant_check(user_id, name))):
                 if cls == "sensitive-write" or policy == "cautious":
                     purpose = tools.approval_purpose(user_id, name,
                                                      cards.replay_args(args) if name == cards.NAME

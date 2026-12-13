@@ -8,6 +8,10 @@ fix bumps the patch.
 
 ### Extension development
 
+- **Account tool lifecycle (#172).** Preview a package, approve an
+  isolated test and install it from chat. Restore an exact earlier
+  version after a passing retest. Minor.
+
 - **Extension management (#173).** Review staged versions, grant or
   withdraw account tools and inspect saved charts in chat. Minor.
 

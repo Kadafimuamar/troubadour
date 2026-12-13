@@ -5,6 +5,7 @@ import json
 from agentcore import cards
 from agentcore.extension_sdk import inspect_package
 
+from .extension_lifecycle import Lifecycle
 from .extension_runtime import Denied, Lease, Runtime, Suspended
 
 
@@ -13,7 +14,7 @@ def tool_name(digest):
     return "ext_" + base64.b32encode(bytes.fromhex(digest)).decode().rstrip("=").lower()
 
 
-class Broker(Runtime):
+class Broker(Lifecycle, Runtime):
     def __init__(self, store, worker_factory):
         super().__init__(store, worker_factory, self._approved)
 

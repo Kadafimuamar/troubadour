@@ -150,8 +150,14 @@ crash loses its in-memory worker list. Review remaining containers before
 resuming after a crash. Suspension cannot undo a committed external effect.
 Only a signed-in account can grant one of its staged package digests.
 The grant covers one immutable tool version, including its declared
-resource requests. Only trusted server code stages packages. Operators
-must inspect the source and resource settings before staging. Do not
+resource requests. Only trusted server code stages packages. For chat installations the
+account holder must inspect the source and resource settings before
+allowing execution. A managed installation verifies project ownership,
+reviewed digest and stakeholder acceptance. The caller can request a
+standalone installation instead. Check the approval text and deny it
+when a project review is required. A passing probe is no security
+guarantee. Operators providing packages directly must review them too.
+Do not
 stage unreviewed packages or mount host data into the worker image.
 Revocation cancels workers for the removed version and invalidates
 outstanding account leases. Requests already sent cannot be recalled.
