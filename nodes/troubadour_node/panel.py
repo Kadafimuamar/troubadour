@@ -41,7 +41,10 @@ class SessionPanel:
         self.end.pack(side="right")
         root.protocol("WM_DELETE_WINDOW", self.stop)
         daemon.screen_notice = self.notice
-        if sys.platform.startswith("linux") and not os.getenv("WAYLAND_DISPLAY"):
+        if sys.platform.startswith("linux") and os.getenv("WAYLAND_DISPLAY"):
+            from .wayland import AttendedWayland
+            daemon.attended = AttendedWayland(self.confirm)
+        elif sys.platform.startswith("linux"):
             from .x11 import AttendedX11
             daemon.attended = AttendedX11(self.confirm)
 
