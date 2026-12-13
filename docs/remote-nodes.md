@@ -79,6 +79,9 @@ from `TROUBADOUR_NODES_BIN_DIR/<platform>/` without per-instance compilation.
 
 ### Sharing a screen with the model
 
+Check the [platform tests and known gaps](desktop-acceptance.md)
+before enabling a helper. Keep the test account separate from production.
+
 In a live chat, `node.exec` with `desktop.screenshot` asks for permission
 to send one screen image from the selected node to your configured model
 provider. Close private windows before allowing it. A standing grant for
