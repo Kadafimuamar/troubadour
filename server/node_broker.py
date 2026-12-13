@@ -165,6 +165,8 @@ class NodeBroker:
             conn = self._conns.get(node_id)
             if conn is not None:
                 conn["interrupted_by_user"] = True
+                conn.pop("observation", None)
+                conn.pop("screen_call", None)
             self._desktop_lease.pop(node_id, None)
             self._reservations.pop(node_id, None)
             for rid, item in list(self._pending.items()):
@@ -186,6 +188,9 @@ class NodeBroker:
         with self._lock:
             conn = self._conns.get(node_id)
             ws = conn["ws"] if conn else None
+            if conn:
+                conn.pop("observation", None)
+                conn.pop("screen_call", None)
             cancelled = []
             for rid, item in list(self._pending.items()):
                 op = item.get("method")
@@ -256,7 +261,9 @@ class NodeBroker:
                     res["stream"] = "".join(item["chunks"])
                 fut.set_result(res)
             else:
-                if item.get("method") == "desktop.screenshot":
+                if item.get("method") == "desktop.input":
+                    fut.set_exception(NodeError("Action unconfirmed. Inspect the screen before retrying."))
+                elif item.get("method") == "desktop.screenshot":
                     fut.set_exception(NodeError("Node could not capture the requested screen."))
                 else:
                     fut.set_exception(NodeError(str(frame.get("error") or "remote node operation failed")))
@@ -296,6 +303,8 @@ class NodeBroker:
                 if cur_desk is not None and cur_desk != holder:
                     raise NodeError(
                         f"desktop on node {node['name']!r} is currently held by {cur_desk!r}")
+                if conn.get("observation", (holder,))[0] != holder:
+                    conn.pop("observation", None)
                 self._desktop_lease[node_id] = holder
             holders.add(holder)
         return {"node_id": node_id, "holder": holder, "desktop": desktop}
@@ -395,8 +404,14 @@ class NodeBroker:
                 if not holder or self._desktop_lease.get(node_id) != holder:
                     raise NodeError("desktop access requires the active chat's desktop lease")
                 node = self._authorize(user_id, node_id, method, p, holder=holder)
+                observed = conn.pop("observation", None)
+                if method == "desktop.input" and (
+                        not observed or observed[:2] != (holder, p.get("screen"))):
+                    raise NodeError("The desktop changed. Request another screenshot.")
             ws = conn["ws"]
             req_id = uuid.uuid4().hex
+            if method in ("desktop.screenshot", "desktop.input"):
+                conn["screen_call"] = req_id
             fut: concurrent.futures.Future = concurrent.futures.Future()
             self._pending[req_id] = {"node_id": node_id, "method": method, "future": fut, "chunks": []}
 
@@ -420,15 +435,26 @@ class NodeBroker:
                     raise NodeError(f"remote node operation {method!r} timed out")
                 try:
                     result = fut.result(timeout=min(0.15, rem))
-                    if method == "desktop.screenshot":
+                    if method in ("desktop.screenshot", "desktop.input"):
                         from agentcore.node_frame import decode
                         result = decode(node_id, result)
                         self._authorize(user_id, node_id, method, p, holder=holder)
                         with self._lock:
                             if (self._conns.get(node_id) is not conn or not holder
+                                    or conn.get("screen_call") != req_id
                                     or self._desktop_lease.get(node_id) != holder
                                     or (cancel_event is not None and cancel_event.is_set())):
                                 raise NodeError("desktop session ended before delivery")
+                            if method == "desktop.input":
+                                prior = p["screen"]
+                                if (not result.screen or result.screen["frame_id"] == prior["frame_id"]
+                                        or observed[2:] != (result.width, result.height)
+                                        or any(prior[k] != result.screen[k] for k in prior if k != "frame_id")):
+                                    raise NodeError("Action unconfirmed. Inspect the screen before retrying.")
+                            elif "display" in p and (not result.screen or result.screen["display"] != p["display"]):
+                                raise NodeError("Selected display was not returned.")
+                            if result.screen:
+                                conn["observation"] = (holder, result.screen, result.width, result.height)
                     self.store.node_audit_add(user_id, node_id, method, perm_key, True, "ok")
                     return result
                 except concurrent.futures.TimeoutError:
