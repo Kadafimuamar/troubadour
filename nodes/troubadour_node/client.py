@@ -102,7 +102,7 @@ class NodeDaemon:
                 "os": os_name,
                 "arch": arch,
                 "version": self.version,
-                "capabilities": detect_capabilities(),
+                "capabilities": {**detect_capabilities(), "signed_updates": bool(self.update_config)},
             },
             tls_verify=self.tls_verify,
         )
