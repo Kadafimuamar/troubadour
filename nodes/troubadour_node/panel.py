@@ -99,14 +99,22 @@ def run_panel(daemon):
     root = tk.Tk()
     panel = SessionPanel(root, daemon)
 
-    def run():
-        try:
-            daemon.run_forever()
-        finally:
-            if not panel.stopped:
-                root.after(0, panel.stop)
+    worker = threading.Thread(target=daemon.run_forever, daemon=True)
 
-    root.after_idle(threading.Thread(target=run, daemon=True).start)
+    def observe_worker():
+        # An idle native Tk loop can otherwise postpone Python's SIGTERM
+        # handler indefinitely. Use Tk's own thread polling cadence and
+        # keep window teardown on its owning thread.
+        if daemon.stop_event.is_set() or not worker.is_alive():
+            panel.stop()
+        else:
+            root.after(tk._tkinter.getbusywaitinterval(), observe_worker)
+
+    def start():
+        worker.start()
+        observe_worker()
+
+    root.after_idle(start)
     try:
         root.mainloop()
     finally:

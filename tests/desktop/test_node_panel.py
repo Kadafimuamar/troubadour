@@ -61,3 +61,12 @@ panel.end.invoke()
 assert daemon.stop_event.is_set()
 ws.close.assert_called_once()
 print("PASS local stop closes transport")
+
+# The native Tk loop must also let Python handle termination while no
+# mouse, keyboard or network event is arriving.
+if sys.platform.startswith("linux"):
+    import subprocess
+    from troubadour_node.ws_proto import SimpleWSClient
+    subprocess.run([sys.executable, str(Path(__file__).with_name("idle_panel.py"))],
+                   check=True, timeout=SimpleWSClient("wss://localhost").timeout)
+    print("PASS idle panel responds to SIGTERM and stops its worker")
